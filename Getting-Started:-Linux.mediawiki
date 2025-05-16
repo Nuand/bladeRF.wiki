@@ -6,15 +6,16 @@ This guide describes the process of building and installing the bladeRF host lib
 
 Before compiling on Ubuntu systems, ensure the following packages are installed.
 <pre>
-$ sudo apt-get install python3-six python3-mako python3-lxml python3-lxml python3-numpy python3-numpy python3-pip git python3-pybind11 libsndfile1-dev
+$ sudo apt-get install python3-setuptools git libsndfile1-dev libncurses5-dev libcurl4-openssl-dev
 </pre>
-
-NB: If the pybombs command is not found after pip install ensure that ~/.local/bin is part of your path. If it is not, run (and also add the following command to your .bashrc): <pre>export PATH=$PATH:$HOME/.local/bin</pre>
 
 Install PyBOMBS (using pip, but other methods are listed on the PyBOMBS README.md), apply the default configuration, and add the default recipes:
 
 <pre>
-$ pip3 install --upgrade git+https://github.com/gnuradio/pybombs.git
+$ pip3 install --break-system-packages --upgrade git+https://github.com/gnuradio/pybombs.git
+</pre>
+
+Next, `pybombs` will be used to build GNURadio. You may see `pybombs: command not found` error messages, if you do, ensure that ~/.local/bin is part of your $PATH. If it is not, run (and also add the following command to your .bashrc): <pre>export PATH=$PATH:$HOME/.local/bin</pre>
 $ pybombs auto-config
 $ pybombs recipes add-defaults
 </pre>
@@ -142,7 +143,7 @@ Note: Ubuntu's repositories have an older version of the bladeRF libraries and t
 === Debian-based distros (e.g., Ubuntu) ===
 
 Install dependent packages for the build:
-<pre>$ sudo apt-get install libusb-1.0-0-dev libusb-1.0-0 build-essential cmake libncurses5-dev libedit-dev pkg-config git wget libcurl4-openssl-dev libncurses-dev</pre>
+<pre>$ sudo apt-get install libusb-1.0-0-dev libusb-1.0-0 build-essential cmake libncurses5-dev libedit-dev pkg-config git wget libcurl4-openssl-dev libncurses5-dev</pre>
 
 You can check the libusb and libusb-dev versions installed on your system via:
 <pre>
