@@ -142,7 +142,7 @@ Note: Ubuntu's repositories have an older version of the bladeRF libraries and t
 === Debian-based distros (e.g., Ubuntu) ===
 
 Install dependent packages for the build:
-<pre>$ sudo apt-get install libusb-1.0-0-dev libusb-1.0-0 build-essential cmake libncurses5-dev libtecla1 libtecla-dev pkg-config git wget libcurl4-openssl-dev libncurses-dev</pre>
+<pre>$ sudo apt-get install libusb-1.0-0-dev libusb-1.0-0 build-essential cmake libncurses5-dev libedit-dev pkg-config git wget libcurl4-openssl-dev libncurses-dev</pre>
 
 You can check the libusb and libusb-dev versions installed on your system via:
 <pre>
