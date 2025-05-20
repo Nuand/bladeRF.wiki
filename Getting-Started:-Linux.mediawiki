@@ -158,13 +158,13 @@ $ sudo apt-get install doxygen help2man pandoc
 
 === Redhat-based distros (e.g., Fedora, CentOS) ===
 <pre>
-$ sudo yum groupinstall "Development Tools" "Development Libraries"
-$ sudo yum install libusbx libusbx-devel cmake wget gcc-c++ libedit libedit-devel
+$ sudo dnf install @development-tools
+$ sudo dnf install libusbx libusbx-devel cmake wget gcc-c++ libedit libedit-devel curl-devel ncurses-devel awk
 </pre>
 
 ''Optional:'' If you wish to build libbladeRF documentation and the bladeRF-cli man page, you'll need the following:
 <pre>
-$ sudo yum install doxygen help2man pandoc
+$ sudo dnf install doxygen help2man pandoc
 </pre>
 
 == Building bladeRF libraries and tools from source ==
