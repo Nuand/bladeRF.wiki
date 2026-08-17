@@ -1,0 +1,63 @@
+= Overview =
+
+The [https://www.nuand.com/product/bt-200/ BT-200] is a 0.5&nbsp;GHz&nbsp;&#8209;&nbsp;5&nbsp;GHz low-noise amplifier for the bladeRF&nbsp;2.0 micro receive path. It is normally powered by the bladeRF through the same SMA connection that carries the received RF signal; it does not require a separate power connection.
+
+The bladeRF bias tee places +5&nbsp;V DC on the SMA center conductor. No particular RF signal is required to power or enable the BT-200. The DC supply and received RF signal can be present on the connection at the same time.
+
+The BT-200 is an RX accessory. Do not connect it to a TX port.
+
+= Hardware Connection =
+
+# Disable the RX bias tee before connecting or disconnecting RF hardware.
+# Connect the BT-200's SMA plug (J1, RF output) directly to RX1 or RX2 on the bladeRF&nbsp;2.0 micro.
+# Connect a 50&nbsp;ohm antenna or signal source to J2 (RF input).
+# Enable the RX bias tee as described below. The green LED indicates that the BT-200 is powered.
+
+Enabling the bias tee for either RX channel applies +5&nbsp;V to both RX1 and RX2. Before enabling it, disconnect equipment that cannot tolerate DC or add a suitable DC block. Do not exceed +8&nbsp;dBm continuous RF input while the amplifier is powered.
+
+= bladeRF-cli =
+
+Load an FPGA image, start <code>bladeRF-cli</code>, and enable the RX bias tee:
+
+```
+bladeRF> set biastee rx on
+bladeRF> print biastee rx
+```
+
+Disable it when it is not needed:
+
+```
+bladeRF> set biastee rx off
+```
+
+Use <code>print hardware</code> to inspect the bladeRF&nbsp;2.0 micro's input voltage, current, and power. When powering multiple bias-tee accessories, power the bladeRF from its external 5&nbsp;V DC barrel input rather than relying on USB bus power. See [[bladeRF Accessories#bladeRF 2.0 Micro|bladeRF Accessories]] for the bladeRF external-supply requirements.
+
+= libbladeRF =
+
+After loading the FPGA, enable the bias tee for an RX channel with:
+
+```
+int status = bladerf_set_bias_tee(dev, BLADERF_CHANNEL_RX(0), true);
+```
+
+Calling this for either RX channel controls the shared RX bias-tee supply and therefore powers both RX SMA connectors.
+
+= GNU Radio with gr-osmosdr =
+
+Add <code>biastee=rx</code> to the bladeRF source device arguments. For example:
+
+```
+bladerf=0,biastee=rx
+```
+
+= J3 =
+
+J3 is marked <code>DNP</code> (do not populate) on the [https://www.nuand.com/bt200.pdf BT-200 schematic] and is not required for normal operation. It is an alternate connection to the board's +5&nbsp;V rail: pin&nbsp;1 is +5&nbsp;V and pin&nbsp;2 is ground.
+
+Applying power at J3 also places DC on the J1 SMA center conductor. Do not power J3 while J1 is connected directly to a receiver unless the receiver is protected by a DC block and no other bias-tee supply is enabled. For standalone use, supply a regulated +5&nbsp;V capable of at least 150&nbsp;mA; the TSS-53LNB+ amplifier's specified operating range is 4.8&nbsp;V to 5.2&nbsp;V and its maximum operating current is 105&nbsp;mA. The remaining capacity allows for the power-indicator LED and supply margin.
+
+= References =
+
+* [https://www.nuand.com/product/bt-200/ BT-200 product page]
+* [https://www.nuand.com/bt200.pdf BT-200 schematic]
+* [https://www.minicircuits.com/pdfs/TSS-53LNB+.pdf Mini-Circuits TSS-53LNB+ data sheet]
