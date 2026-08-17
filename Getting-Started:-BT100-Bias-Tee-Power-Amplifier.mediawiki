@@ -1,0 +1,65 @@
+= Overview =
+
+The [https://www.nuand.com/product/bt-100/ BT-100] is a 50&nbsp;MHz&nbsp;&#8209;&nbsp;6&nbsp;GHz power amplifier for the bladeRF&nbsp;2.0 micro transmit path. It is normally powered by the bladeRF through the same SMA connection that carries the transmitted RF signal; it does not require a separate power connection.
+
+The bladeRF bias tee places +5&nbsp;V DC on the SMA center conductor. No particular RF signal is required to power or enable the BT-100. The DC supply and transmitted RF signal can be present on the connection at the same time.
+
+The BT-100 is a TX accessory. Do not connect it to an RX port.
+
+= Hardware Connection =
+
+# Disable the transmitter and TX bias tee before connecting or disconnecting RF hardware.
+# Connect the BT-100's SMA plug (J1, RF input) directly to TX1 or TX2 on the bladeRF&nbsp;2.0 micro.
+# Connect J2 (RF output) to a 50&nbsp;ohm antenna or load suitable for the transmit frequency and power.
+# Enable the TX bias tee as described below. The LED indicates that the BT-100 is powered.
+
+Enabling the bias tee for either TX channel applies +5&nbsp;V to both TX1 and TX2. Before enabling it, disconnect equipment that cannot tolerate DC or add a suitable DC block.
+
+The BT-100 output can approach +22&nbsp;dBm. Do not operate it without a 50&nbsp;ohm load, and use a band-appropriate output filter. Observe all applicable limits on radiated transmissions.
+
+= bladeRF-cli =
+
+Load an FPGA image, start <code>bladeRF-cli</code>, and enable the TX bias tee:
+
+```
+bladeRF> set biastee tx on
+bladeRF> print biastee tx
+```
+
+Disable it when it is not needed:
+
+```
+bladeRF> set biastee tx off
+```
+
+Use <code>print hardware</code> to inspect the bladeRF&nbsp;2.0 micro's input voltage, current, and power. When powering multiple bias-tee accessories, power the bladeRF from its external 5&nbsp;V DC barrel input rather than relying on USB bus power. See [[bladeRF Accessories#bladeRF 2.0 Micro|bladeRF Accessories]] for the bladeRF external-supply requirements.
+
+= libbladeRF =
+
+After loading the FPGA, enable the bias tee for a TX channel with:
+
+```
+int status = bladerf_set_bias_tee(dev, BLADERF_CHANNEL_TX(0), true);
+```
+
+Calling this for either TX channel controls the shared TX bias-tee supply and therefore powers both TX SMA connectors.
+
+= GNU Radio with gr-osmosdr =
+
+Add <code>biastee=tx</code> to the bladeRF sink device arguments. For example:
+
+```
+bladerf=0,biastee=tx
+```
+
+= J3 =
+
+J3 is marked <code>DNP</code> (do not populate) on the [https://www.nuand.com/bt100.pdf BT-100 schematic] and is not required for normal operation. It is an alternate connection to the board's +5&nbsp;V rail: pin&nbsp;1 is +5&nbsp;V and pin&nbsp;2 is ground.
+
+Applying power at J3 also places DC on the J1 SMA center conductor. Do not power J3 while J1 is connected directly to a transmitter unless the transmitter is protected by a DC block and no other bias-tee supply is enabled. For standalone use, supply a regulated +5&nbsp;V capable of at least 200&nbsp;mA; the PHA-1H+ amplifier's specified operating range is 4.8&nbsp;V to 5.2&nbsp;V and its maximum operating current is 165&nbsp;mA. The remaining capacity allows for the power-indicator LED and supply margin.
+
+= References =
+
+* [https://www.nuand.com/product/bt-100/ BT-100 product page]
+* [https://www.nuand.com/bt100.pdf BT-100 schematic]
+* [https://www.minicircuits.com/pdfs/PHA-1H+.pdf Mini-Circuits PHA-1H+ data sheet]

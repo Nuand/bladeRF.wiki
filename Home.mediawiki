@@ -22,6 +22,7 @@ These guides describe the process of building and installing the bladeRF softwar
 
 * [[Getting Started: XB200 Transverter Board|Getting Started: XB-200 Transverter Board]]
 * [[Getting Started: XB300 Amplifier Board|Getting Started: XB-300 Amplifier Board]]
+* [[Getting Started: BT100 Bias-Tee Power Amplifier|Getting Started: BT-100 Bias-Tee Power Amplifier]]
 * [[Getting Started: BT200 Bias-Tee Low-Noise Amplifier|Getting Started: BT-200 Bias-Tee Low-Noise Amplifier]]
 * [[bladeRF Accessories]]
 
