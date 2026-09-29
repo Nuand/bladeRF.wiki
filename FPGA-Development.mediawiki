@@ -1,8 +1,8 @@
-This page contains information pertaining to digital logic development for the bladeRF's Altera Cyclone IV FPGA. See http://www.nuand.com/fpga.php for available FPGA bitstreams. "Hosted" is the default bitstream for the bladeRF.
+This page contains information pertaining to digital logic development for the bladeRF's Altera Cyclone IV/V FPGA. See http://www.nuand.com/fpga.php for available FPGA bitstreams. "Hosted" is the default bitstream for the bladeRF.
 
 = Overview =
 
-The Altera Cyclone IV FPGA interfaces with the Cypress FX3 USB3.0 controller (CYUSB3014-BZXC), the Lime Micro LMS6002D RF transceiver, the Si5338 clock generator chip, the VCTCXO DAC. The primary purpose of the default "hosted" image is to shuffle I/Q samples between the FX3 (via GPIF II interface) and the LMS6002D, and configure the LMS6002D via SPI based on commands received from the FX3 via UART. Other purposes include controlling to the Si5338 clock generator chip and VCTCXO DAC, controlling the SPDT RF switches lying in between the LMS6002D and the SMA RX/TX ports, and interfacing with expansion boards.
+The Altera Cyclone IV FPGA interfaces with the Cypress FX3 USB3.0 controller (CYUSB3014-BZXC), the Lime Micro LMS6002D RF transceiver, the Si5338 clock generator chip, the VCTCXO DAC on the bladeRF classic (x40, x115). The bladeRF 2.0 micro (xA4, xA9) has the same architecture but with the Altera Cyclone V FPGA and Analog Devices AD9361 RF transceiver. The primary purpose of the default "hosted" image is to shuffle I/Q samples between the FX3 (via GPIF II interface) and the LMS6002D, and configure the LMS6002D via SPI based on commands received from the FX3 via UART. Other purposes include controlling to the Si5338 clock generator chip and VCTCXO DAC, controlling the SPDT RF switches lying in between the LMS6002D and the SMA RX/TX ports, and interfacing with expansion boards.
 
 The VHDL source code is separated into [https://github.com/Nuand/bladeRF/tree/master/hdl/fpga/platforms/bladerf/vhdl platform-specific code] and [https://github.com/Nuand/bladeRF/tree/master/hdl/fpga/ip IP cores]. IP is separated into nuand IP, OpenCores IP, and IP created from Altera tools. 
 
@@ -37,18 +37,18 @@ Software running on the Nios II soft processor handles all command/control. The 
 = Development =
 == Getting Started ==
 === Building FPGA image from source ===
-Once you have cloned the [https://github.com/Nuand/bladeRF bladeRF repository] to your local machine, instructions for installing the required Quartus II free software and building the FPGA image and Quartus project file can be found in the README of [https://github.com/Nuand/bladeRF/tree/master/hdl bladeRF/hdl]. Quartus Prime Lite Edition [https://www.intel.com/content/www/us/en/software-kit/795188/intel-quartus-prime-lite-edition-design-software-version-23-1-for-windows.html version 23.1] is recommended.
+Once you have cloned the [https://github.com/Nuand/bladeRF bladeRF repository] to your local machine, instructions for installing the required Quartus free software and building the FPGA image and Quartus project file can be found in the README of [https://github.com/Nuand/bladeRF/tree/master/hdl bladeRF/hdl]. Quartus Prime Lite Edition [https://www.altera.com/downloads/fpga-development-tools/quartus-prime-lite-edition-design-software-version-23-1-1-linux version 23.1.1] is recommended.
 === Tutorial: Blinking some LEDs ===
 This can be thought of as a "hello world" for the FPGA. We will simply modify the FPGA code to blink some LEDs. Quartus GUI does not need to be open for this tutorial.
 
-The bladeRF board has 3 LEDs accessible from the FPGA: D11, D12, and D13 controlled by bladerf entity output pins led(1), led(2), and led(3) respectively. The default FPGA image uses these LEDs for status indicators. We are going to use them for an LED blinking pattern instead. 
+The bladeRF board has 3 LEDs accessible from the FPGA: D11, D12, and D13 on bladeRF classic, or D1, D2, D3 on bladeRF micro, controlled by bladerf entity output pins led(1), led(2), and led(3) respectively. The default FPGA image uses these LEDs for status indicators. We are going to use them for an LED blinking pattern instead. 
 
-Open [https://github.com/Nuand/bladeRF/tree/master/hdl/fpga/platforms/bladerf/vhdl/bladerf-hosted.vhd bladerf-hosted.vhd]. CTRL-F for "led(" and you should find these lines that control the LEDs:
+Open [https://github.com/Nuand/bladeRF/tree/master/hdl/fpga/platforms/bladerf/vhdl/bladerf-hosted.vhd bladeRF classic bladerf-hosted.vhd] or [https://github.com/Nuand/bladeRF/tree/master/hdl/fpga/platforms/bladerf-micro/vhdl/bladerf-hosted.vhd bladeRF micro bladerf-hosted.vhd] depending on which generation of bladeRF device you have. CTRL-F for "led(" and you should find these lines that control the LEDs:
 
 <pre>
-led(1) <= led1_blink        when nios_gpio(15) = '0' else not nios_gpio(12);
-led(2) <= tx_underflow_led  when nios_gpio(15) = '0' else not nios_gpio(13);
-led(3) <= rx_overflow_led   when nios_gpio(15) = '0' else not nios_gpio(14);
+led(1) <= led1_blink        when nios_gpio.o.led_mode = '0' else not nios_gpio.o.leds(1);
+led(2) <= tx_underflow_led  when nios_gpio.o.led_mode = '0' else not nios_gpio.o.leds(2);
+led(3) <= rx_overflow_led   when nios_gpio.o.led_mode = '0' else not nios_gpio.o.leds(3);
 </pre>
 
 Comment out these lines. We are going to instead insert a <code>blink_leds</code> process to control the LEDs. This process will make the LEDs blink one at a time for 0.5 seconds each, in order. Paste this code into the file above the commented-out code:
@@ -62,26 +62,26 @@ begin
         if (counter = 0) then
             counter := 57_600_000;
         elsif (counter < 19_200_000) then
-            led(2) <= '0';
-            led(1) <= '1';
+            led(1) <= '0';
+            led(2) <= '1';
             led(3) <= '1';
         elsif (counter < 38_400_000) then
-            led(2) <= '1';
-            led(1) <= '0';
+            led(1) <= '1';
+            led(2) <= '0';
             led(3) <= '1';
         else
-            led(2) <= '1';
             led(1) <= '1';
+            led(2) <= '1';
             led(3) <= '0';
         end if;
     end if;
 end process;
 </pre>
 
-This process involves a counter which counts clock cycles of the 38.4MHz c4_clock. The LED pattern outputted is based on the value of the counter. The LEDs are active low, [https://nuand.com/bladerf.pdf#page=3 as seen in the bladeRF schematic]. Also note that the LEDs are placed in the order D12 D11 D13 on the board.
+This process involves a counter which counts clock cycles of the 38.4MHz c4_clock. The LED pattern outputted is based on the value of the counter. The LEDs are active low, as seen in the [https://nuand.com/bladerf.pdf#page=3 bladeRF classic] and [https://www.nuand.com/bladeRF-micro.pdf#page=7 bladeRF micro] schematic. In the bladeRF classic, note that the LEDs are placed out of order on the board (D12 D11 D13), so you will see a different blinking pattern order - you can edit the led indices in the <code>blink_leds</code> process from <code>led(1), led(2), led(3)</code> to <code>led(2), led(1), led(3)</code> if you would like to fix this.
 
 Now lets build the FPGA bitstream. Instructions are the same as in the "Building FPGA image from source" section. Run <br>
-<code>[quartus install directory]/nios2eds/nios2_command_shell.sh</code> to get into the appropriate Quartus II environment. From the same terminal, go to the bladeRF/hdl/quartus directory and run build_bladerf.sh like so:
+<code>[quartus install directory]/nios2eds/nios2_command_shell.sh</code> to get into the appropriate Quartus environment. From the same terminal, go to the bladeRF/hdl/quartus directory and run build_bladerf.sh like so:
 
 <code>./build_bladerf.sh</code> to print an updated list of supported boards along with their supported revisions and sizes.
 
